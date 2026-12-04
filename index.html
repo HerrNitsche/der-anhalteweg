@@ -16,6 +16,8 @@
       --amber: #e89a24;
       --red: #d6534e;
       --surface: #f3f7fa;
+      --reaction-color: #f2ad3d;
+      --braking-color: #62c6a0;
     }
     * { box-sizing: border-box; }
     body { margin: 0; background: #edf3f7; color: var(--ink); font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
@@ -38,20 +40,23 @@
     .hint { margin: 6px 0 0; color: var(--muted); font-size: .8rem; line-height: 1.45; }
     .results { padding: 22px; min-width: 0; }
     .road-wrap { overflow: hidden; border-radius: 12px; margin: 0 0 20px; background: #35414a; }
-    .road-top { display: flex; justify-content: space-between; padding: 10px 13px; color: #e7eef4; font-size: .78rem; background: #26333c; }
+    .road-top { display: flex; justify-content: space-between; gap: 10px; padding: 10px 13px; color: #e7eef4; font-size: .78rem; background: #26333c; }
     .road { position: relative; padding: 10px 14px; }
     .road-row { position: relative; height: 48px; margin: 3px 0; border-bottom: 1px solid #ffffff20; }
     .road-row:last-child { border: 0; }
     .lane-line { position: absolute; top: 24px; left: 0; right: 0; border-top: 2px dashed #ffffff70; }
-    .start-line { position: absolute; z-index: 1; top: 0; bottom: 0; left: 0; border-left: 2px solid #fff; }
-    .start-label { position: absolute; top: 1px; left: 4px; z-index: 2; color: #fff; font-size: .65rem; }
-    .vehicle { position: absolute; z-index: 2; top: 5px; left: 0; transform: translateX(-8%); font-size: 1.8rem; line-height: 1; filter: drop-shadow(0 2px 2px #0007); transition: left .35s ease; }
-    .stop-mark { position: absolute; top: 5px; height: 37px; border-left: 3px solid; opacity: .9; }
+    .start-line { position: absolute; z-index: 3; top: 0; bottom: 0; left: 0; border-left: 2px solid #fff; }
+    .start-label { position: absolute; top: 1px; left: 4px; z-index: 4; color: #fff; font-size: .65rem; }
+    .distance-segment { position: absolute; z-index: 2; top: 18px; height: 13px; }
+    .reaction-segment { background: var(--reaction-color); border-radius: 3px 0 0 3px; }
+    .braking-segment { background: var(--braking-color); border-radius: 0 3px 3px 0; }
+    .vehicle { position: absolute; z-index: 4; top: 5px; left: 0; transform: translateX(-8%); font-size: 1.8rem; line-height: 1; filter: drop-shadow(0 2px 2px #0007); transition: left .35s ease; }
+    .stop-mark { position: absolute; z-index: 3; top: 5px; height: 37px; border-left: 3px solid; opacity: .9; }
     .stop-mark::after { content: ""; position: absolute; top: -1px; left: -7px; width: 11px; height: 11px; border-radius: 50%; background: currentColor; }
     .scale { display: flex; justify-content: space-between; margin: -13px 15px 15px; color: #dbe5ed; font-size: .7rem; }
     .legend { display: flex; flex-wrap: wrap; gap: 8px 16px; padding: 0 14px 12px; color: #e7eef4; font-size: .75rem; }
     .legend span { display: inline-flex; gap: 6px; align-items: center; }
-    .legend i { width: 10px; height: 10px; border-radius: 50%; background: var(--c); }
+    .legend i { width: 12px; height: 10px; border-radius: 2px; background: var(--c); }
     .vehicle-list { display: grid; gap: 12px; }
     .vehicle-card { padding: 14px; border: 1px solid var(--line); border-left: 4px solid var(--color); border-radius: 11px; }
     .vehicle-title { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; font-weight: 800; }
@@ -59,8 +64,10 @@
     .distance { margin-left: auto; font-size: 1.14rem; font-variant-numeric: tabular-nums; }
     .equation { display: flex; flex-wrap: wrap; gap: 5px 15px; color: var(--muted); font-size: .8rem; }
     .equation strong { color: var(--ink); font-variant-numeric: tabular-nums; }
-    .bar-track { height: 7px; margin-top: 11px; overflow: hidden; border-radius: 9px; background: #edf1f4; }
-    .bar { width: 0; height: 100%; border-radius: inherit; background: var(--color); transition: width .35s ease; }
+    .bar-track { display: flex; height: 9px; margin-top: 11px; overflow: hidden; border-radius: 9px; background: #edf1f4; }
+    .bar { height: 100%; transition: width .35s ease; }
+    .bar.reaction { background: var(--reaction-color); }
+    .bar.braking { background: var(--braking-color); }
     .formula { margin: 16px 0 0; padding: 12px 14px; border-radius: 10px; background: var(--surface); color: #46596c; font-size: .82rem; line-height: 1.55; }
     .notice { margin-top: 16px; padding: 12px 14px; border: 1px solid #f1dfb8; border-radius: 10px; background: #fff9eb; color: #69552f; font-size: .78rem; line-height: 1.5; }
     @media (max-width: 760px) { .page { margin-top: 22px; } .layout { grid-template-columns: 1fr; } }
@@ -102,7 +109,7 @@
         <h2 id="results-title">Der Vergleich</h2>
         <div class="road-wrap">
           <div class="road-top"><span>Start: Gefahr erkannt</span><span id="road-max">Skala: 0–100 m</span></div>
-          <div class="road" id="road" aria-label="Draufsicht auf drei Fahrspuren mit Anhaltepositionen"></div>
+          <div class="road" id="road" aria-label="Draufsicht auf drei Fahrspuren: Reaktionsweg und Bremsweg sind farblich unterschieden"></div>
           <div class="scale" id="scale"></div>
           <div class="legend" id="legend"></div>
         </div>
@@ -145,20 +152,27 @@
     const maxDistance = Math.max(50, Math.ceil(Math.max(...results.map(r => r.total)) / 10) * 10);
     const roadWidth = 100;
     road.innerHTML = results.map((r, i) => {
-      const stopAt = Math.min(98, (r.total / maxDistance) * roadWidth);
-      return `<div class="road-row" aria-label="${r.name}: Anhalteweg ${fmt(r.total)} Meter">
+      const reactionWidth = r.reactionDistance / maxDistance * roadWidth;
+      const brakeWidth = r.brakeDistance / maxDistance * roadWidth;
+      const stopAt = Math.min(98, reactionWidth + brakeWidth);
+      return `<div class="road-row" aria-label="${r.name}: Reaktionsweg ${fmt(r.reactionDistance)} Meter, Bremsweg ${fmt(r.brakeDistance)} Meter, Anhalteweg ${fmt(r.total)} Meter">
         <div class="lane-line"></div>${i === 0 ? '<span class="start-label">0 m</span>' : ''}<div class="start-line"></div>
+        <span class="distance-segment reaction-segment" style="left:0;width:${reactionWidth}%" title="Reaktionsweg: ${fmt(r.reactionDistance)} m"></span>
+        <span class="distance-segment braking-segment" style="left:${reactionWidth}%;width:${brakeWidth}%" title="Bremsweg: ${fmt(r.brakeDistance)} m"></span>
         <span class="vehicle" style="left:${Math.min(96, Math.max(1, stopAt - 5))}%" aria-hidden="true">${r.icon}</span>
-        <span class="stop-mark" style="left:${stopAt}%;color:${r.color}" title="${fmt(r.total)} m"></span>
+        <span class="stop-mark" style="left:${stopAt}%;color:${r.color}" title="Anhalteweg: ${fmt(r.total)} m"></span>
       </div>`;
     }).join('');
     document.querySelector('#road-max').textContent = `Skala: 0–${maxDistance} m`;
     scale.innerHTML = [0, .25, .5, .75, 1].map(f => `<span>${fmt(maxDistance * f, 0)} m</span>`).join('');
-    legend.innerHTML = results.map(r => `<span><i style="--c:${r.color}"></i>${r.name}</span>`).join('');
+    legend.innerHTML = '<span><i style="--c:var(--reaction-color)"></i>Reaktionsweg</span><span><i style="--c:var(--braking-color)"></i>Bremsweg</span>';
     list.innerHTML = results.map(r => `<article class="vehicle-card" style="--color:${r.color}">
       <div class="vehicle-title"><span class="emoji" aria-hidden="true">${r.icon}</span>${r.name}<span class="distance">${fmt(r.total)} m</span></div>
-      <div class="equation"><span>Reaktion <strong>${fmt(r.reactionDistance)} m</strong></span><span>Bremsen <strong>${fmt(r.brakeDistance)} m</strong></span></div>
-      <div class="bar-track" aria-label="Anhalteweg relativ zur Skala"><div class="bar" style="width:${Math.min(100, r.total / maxDistance * 100)}%"></div></div>
+      <div class="equation"><span>Reaktionsweg <strong>${fmt(r.reactionDistance)} m</strong></span><span>Bremsweg <strong>${fmt(r.brakeDistance)} m</strong></span></div>
+      <div class="bar-track" role="img" aria-label="${r.name}: Reaktionsweg ${fmt(r.reactionDistance)} Meter, Bremsweg ${fmt(r.brakeDistance)} Meter">
+        <div class="bar reaction" style="width:${Math.min(100, r.reactionDistance / maxDistance * 100)}%"></div>
+        <div class="bar braking" style="width:${Math.min(100, r.brakeDistance / maxDistance * 100)}%"></div>
+      </div>
     </article>`).join('');
   }
   [speedInput, reactionInput, surfaceInput].forEach(input => input.addEventListener('input', update));
